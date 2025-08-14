@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Data Collection</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Use Inter font family */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Style for the loading spinner */
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8 max-w-5xl">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl sm:text-4xl font-bold text-gray-900">Student Data Collection Portal</h1>
+            <p class="text-md text-gray-600 mt-2">Please enter your details as requested by the director.</p>
+        </header>
+
+        <!-- Form for data submission -->
+        <div class="bg-white p-6 sm:p-8 rounded-lg shadow-md mb-8">
+            <form id="studentForm" class="space-y-6">
+                <h2 class="text-2xl font-semibold border-b pb-3 mb-6">Enter Your Information</h2>
+                
+                <!-- Name Input -->
+                <div>
+                    <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                    <input type="text" id="name" name="name" required class="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition duration-150 ease-in-out" placeholder="e.g., Kunal Kumar Singh">
+                </div>
+
+                <!-- Class Roll Number Input -->
+                <div>
+                    <label for="classRollNo" class="block text-sm font-medium text-gray-700 mb-1">Class Roll Number</label>
+                    <input type="text" id="classRollNo" name="classRollNo" required class="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition duration-150 ease-in-out" placeholder="e.g., 88">
+                </div>
+
+                <!-- University Roll Number Input -->
+                <div>
+                    <label for="uniRollNo" class="block text-sm font-medium text-gray-700 mb-1">University Roll Number</label>
+                    <input type="text" id="uniRollNo" name="uniRollNo" required class="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition duration-150 ease-in-out" placeholder="e.g., CSJMA25000000309">
+                </div>
+
+                <!-- Mobile Number Input -->
+                <div>
+                    <label for="mobile" class="block text-sm font-medium text-gray-700 mb-1">Mobile Number</label>
+                    <input type="tel" id="mobile" name="mobile" required pattern="[6-9]{1}[0-9]{9}" title="Please enter a valid 10-digit Indian mobile number" class="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition duration-150 ease-in-out" placeholder="e.g., 8210496467">
+                </div>
+
+                <!-- Submit Button -->
+                <div class="flex items-center justify-end">
+                    <button type="submit" id="submitBtn" class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 ease-in-out">
+                        <span id="submitBtnText">Submit Data</span>
+                        <div id="submitSpinner" class="loader hidden ml-3"></div>
+                    </button>
+                </div>
+            </form>
+            <!-- Message area for success or error feedback -->
+            <div id="message" class="mt-4 text-center text-sm font-medium"></div>
+        </div>
+
+        <!-- Section to display submitted data -->
+        <div class="bg-white p-6 sm:p-8 rounded-lg shadow-md">
+            <h2 class="text-2xl font-semibold border-b pb-3 mb-6">Submitted Student Records</h2>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Class Roll No.</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">University Roll No.</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mobile Number</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentTableBody" class="bg-white divide-y divide-gray-200">
+                        <!-- Data will be populated here by JavaScript -->
+                         <tr>
+                            <td colspan="4" class="text-center py-10">
+                                <div id="tableLoader" class="flex justify-center items-center">
+                                    <div class="loader"></div>
+                                    <span class="ml-4 text-gray-500">Loading data...</span>
+                                </div>
+                                <p id="noDataMessage" class="text-gray-500 hidden">No data submitted yet. Be the first!</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Import functions from the Firebase SDKs
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- DOM Element References ---
+        const studentForm = document.getElementById('studentForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const submitBtnText = document.getElementById('submitBtnText');
+        const submitSpinner = document.getElementById('submitSpinner');
+        const messageDiv = document.getElementById('message');
+        const studentTableBody = document.getElementById('studentTableBody');
+        const tableLoader = document.getElementById('tableLoader');
+        const noDataMessage = document.getElementById('noDataMessage');
+
+        // --- Firebase Configuration ---
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-student-app';
+        let firebaseConfig;
+        let isConfigValid = true;
+
+        try {
+            firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : undefined;
+        } catch (e) {
+            console.error("Failed to parse Firebase config:", e);
+            messageDiv.textContent = "Error: Firebase configuration is invalid.";
+            messageDiv.className = "text-red-600";
+            isConfigValid = false;
+        }
+
+        if (isConfigValid && !firebaseConfig) {
+             console.error("Firebase config is not available.");
+             messageDiv.textContent = "Error: Application is not configured correctly. Please contact support.";
+             messageDiv.className = "text-red-600";
+             isConfigValid = false;
+        }
+
+        // --- Main execution block. Only run if config is valid. ---
+        if (isConfigValid) {
+            let app, db, auth;
+            try {
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+            } catch (e) {
+                console.error("Error initializing Firebase:", e);
+                messageDiv.textContent = "Error connecting to the database.";
+                messageDiv.className = "text-red-600";
+            }
+
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    console.log("User authenticated with UID:", user.uid);
+                    listenForStudentData();
+                } else {
+                    console.log("No user found, attempting to authenticate...");
+                    try {
+                        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                            await signInWithCustomToken(auth, __initial_auth_token);
+                             console.log("Signed in with custom token.");
+                        } else {
+                            await signInAnonymously(auth);
+                            console.log("Signed in anonymously.");
+                        }
+                    } catch (error) {
+                        console.error("Authentication failed:", error);
+                        messageDiv.textContent = "Authentication failed. You won't be able to submit or see data.";
+                        messageDiv.className = "text-red-600";
+                        tableLoader.classList.add('hidden');
+                        noDataMessage.textContent = "Could not load data due to authentication error.";
+                        noDataMessage.classList.remove('hidden');
+                    }
+                }
+            });
+
+            function listenForStudentData() {
+                const studentCollectionPath = `/artifacts/${appId}/public/data/students`;
+                const studentCollectionRef = collection(db, studentCollectionPath);
+                const q = query(studentCollectionRef);
+
+                onSnapshot(q, (snapshot) => {
+                    tableLoader.classList.add('hidden');
+                    studentTableBody.innerHTML = ''; 
+
+                    if (snapshot.empty) {
+                        const placeholderRow = `<tr><td colspan="4" class="text-center py-10"><p class="text-gray-500">No data submitted yet. Be the first!</p></td></tr>`;
+                        studentTableBody.innerHTML = placeholderRow;
+                    } else {
+                        snapshot.docs.forEach(doc => {
+                            const student = doc.data();
+                            const row = document.createElement('tr');
+                            row.className = "hover:bg-gray-50 transition duration-150 ease-in-out";
+                            
+                            row.innerHTML = `
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${student.name || ''}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${student.classRollNo || ''}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${student.uniRollNo || ''}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${student.mobile || ''}</td>
+                            `;
+                            studentTableBody.appendChild(row);
+                        });
+                    }
+                }, (error) => {
+                    console.error("Error listening to student data:", error);
+                    messageDiv.textContent = "Error fetching student records.";
+                    messageDiv.className = "text-red-600";
+                    tableLoader.classList.add('hidden');
+                    const errorRow = `<tr><td colspan="4" class="text-center py-10"><p class="text-red-500">Error loading data.</p></td></tr>`;
+                    studentTableBody.innerHTML = errorRow;
+                });
+            }
+
+            studentForm.addEventListener('submit', async (e) => {
+                e.preventDefault(); 
+
+                setLoading(true);
+                messageDiv.textContent = '';
+
+                const name = studentForm.name.value.trim();
+                const classRollNo = studentForm.classRollNo.value.trim();
+                const uniRollNo = studentForm.uniRollNo.value.trim();
+                const mobile = studentForm.mobile.value.trim();
+
+                if (!name || !classRollNo || !uniRollNo || !mobile) {
+                    displayMessage('All fields are required.', 'red');
+                    setLoading(false);
+                    return;
+                }
+
+                try {
+                    const studentCollectionPath = `/artifacts/${appId}/public/data/students`;
+                    const docRef = await addDoc(collection(db, studentCollectionPath), {
+                        name: name,
+                        classRollNo: classRollNo,
+                        uniRollNo: uniRollNo,
+                        mobile: mobile,
+                        submittedAt: new Date()
+                    });
+                    console.log("Document written with ID: ", docRef.id);
+                    
+                    displayMessage('Data submitted successfully!', 'green');
+                    studentForm.reset();
+
+                } catch (error) {
+                    console.error("Error adding document: ", error);
+                    displayMessage('Error submitting data. Please try again.', 'red');
+                } finally {
+                    setLoading(false);
+                }
+            });
+
+            function setLoading(isLoading) {
+                if (isLoading) {
+                    submitBtn.disabled = true;
+                    submitBtnText.classList.add('hidden');
+                    submitSpinner.classList.remove('hidden');
+                } else {
+                    submitBtn.disabled = false;
+                    submitBtnText.classList.remove('hidden');
+                    submitSpinner.classList.add('hidden');
+                }
+            }
+
+            function displayMessage(msg, color) {
+                messageDiv.textContent = msg;
+                messageDiv.className = `text-center text-sm font-medium text-${color}-600`;
+                setTimeout(() => {
+                    messageDiv.textContent = '';
+                }, 5000);
+            }
+        }
+    </script>
+</body>
+</html>
